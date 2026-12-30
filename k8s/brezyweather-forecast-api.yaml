@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: brezyweather-forecast
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: brezyweather-forecast-api-config
+  namespace: brezyweather-forecast
+data:
+  FORECAST_REGION: eastus2
+  FORECAST_UNITS: metric
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brezyweather-forecast-api
+  namespace: brezyweather-forecast
+  labels:
+    app: brezyweather-forecast-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: brezyweather-forecast-api
+  template:
+    metadata:
+      labels:
+        app: brezyweather-forecast-api
+    spec:
+      containers:
+        - name: forecast-api
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          env:
+            - name: FORECAST_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: brezyweather-forecast-api-config
+                  key: FORECAST_REGION
+            - name: FORECAST_UNITS
+              valueFrom:
+                configMapKeyRef:
+                  name: brezyweather-forecast-api-config
+                  key: FORECAST_UNIT
